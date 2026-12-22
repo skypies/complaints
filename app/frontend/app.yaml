@@ -1,11 +1,6 @@
-runtime: go123
-#env: flex
+runtime: go127
 
 instance_class: F1
-
-#runtime_config:
-#  operating_system: "ubuntu22"
-#  runtime_version: "1.23"
 
 service: default
 
@@ -17,7 +12,7 @@ automatic_scaling:
   # abw, 2023.01.29 - this is tripling the num of instances, wasting money
   # max_concurrent_requests: 1
 
-# Note: for go113 etc., the 'application root' directory is the github (module) root. So
+# Note: the 'application root' directory is the github (module) root. So
 # all the static paths are fully prefixed with app/frontend/.
 
 handlers:

@@ -22,10 +22,6 @@ gcloud app deploy --project=$YOURPROJECT app/queue.yaml
 gcloud app deploy --project=$YOURPROJECT app/cron.yaml
 
 
-// old and deprecated
-// gcloud app deploy --project=$YOURPROJECT --version=1 app/frontend
-// gcloud app deploy --project=$YOURPROJECT --version=1 app/overnight
-
 // the New Way, as of 2025.03 (need to tick/tock names, can't overwrite the running one)
 cd $GOPATH/github.com/skypies/complaints
 cd app/frontend  && gcloud app deploy --project=$YOURPROJECT --version=1tock --appyaml=app.yaml
