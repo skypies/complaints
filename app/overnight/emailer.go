@@ -42,7 +42,7 @@ func sendEmailsForTimeRange(r *http.Request, s,e time.Time) (error, string) {
 
 	str := "---- sendEmailsForTimeRange\n"
 	
-	// What we'd like to do, is Project("Profile.EmailAddress").Distinct().ByTimespan()
+	// What we'd like to do, is Project("Profile. EmailAddress").Distinct().ByTimespan()
 	// to just find out which email addresses sent emails during the
 	// timespan. But we can't ... see cdb.GetUniqueUsersAndCountsIn()
 	// for the gory details.
@@ -58,9 +58,9 @@ func sendEmailsForTimeRange(r *http.Request, s,e time.Time) (error, string) {
 		if p.SendDailyEmailOK() == false { continue }
 
 		var complaints = []complaintdb.Complaint{}
-		complaints, err = cdb.LookupAll(cdb.CQByEmail(p.EmailAddress).ByTimespan(s,e))
+		complaints, err = cdb.LookupAll(cdb.CQByProfile(p).ByTimespan(s,e))
 		if err != nil {
-			cdb.Errorf("Could not get complaints [%v->%v] for <%s>: %v", s,e, p.EmailAddress, err)
+			cdb.Errorf("Could not get complaints [%v->%v] for <%s>: %v", s,e, p.OAuthEmailAddress(), err)
 		}
 		if len(complaints) == 0 { continue }
 
@@ -71,7 +71,7 @@ func sendEmailsForTimeRange(r *http.Request, s,e time.Time) (error, string) {
 
 		err := sendEmail(cap)
 
-		str += fmt.Sprintf(" * %-50.50s : % 3d (%v)\n", p.EmailAddress, len(complaints), err)
+		str += fmt.Sprintf(" * %-50.50s : % 3d (%v)\n", p.OAuthEmailAddress(), len(complaints), err)
 	}
 
 	cdb.Infof(str)
@@ -100,7 +100,7 @@ func sendEmail(cap complaintdb.ComplaintsAndProfile) error {
       },
       To: &mailjet.RecipientsV31{
         mailjet.RecipientV31 {
-          Email: cap.Profile.EmailAddress,
+          Email: cap.Profile.OAuthEmailAddress(),
         },
       },
       Subject: subject,

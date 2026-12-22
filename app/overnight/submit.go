@@ -206,7 +206,7 @@ func bksvSubmitComplaintHandler(w http.ResponseWriter, r *http.Request) {
 	// address data, so re-pull the profile and copy it over.
 	goodAddressesDate := time.Date(2020, time.February, 01, 0, 0, 0, 0, time.UTC)
 	if complaint.Timestamp.Before(goodAddressesDate) {
-		if cp,err := cdb.MustLookupProfile(complaint.Profile.EmailAddress); err == nil {
+		if cp,err := cdb.MustLookupProfile(complaint.Profile.OAuthEmailAddress()); err == nil {
 			complaint.Profile = *cp
 		}
 	}

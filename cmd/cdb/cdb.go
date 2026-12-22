@@ -220,7 +220,7 @@ func runUserReport() {
 		log.Fatal(err)
 	}
 	for _,p := range profiles {
-		fmt.Printf("%s\n", p.EmailAddress)
+		fmt.Printf("%s\n", p.OAuthEmailAddress())
 	}
 	fmt.Printf("(%d profiles found)\n", len(profiles))
 }
@@ -467,7 +467,7 @@ func searchArchiveComplaints(bucketname, filename string, username string) ([]co
 	}
 
 	for _, c := range archivedComplaints {
-		if c.Profile.EmailAddress != username {
+		if c.Profile.OAuthEmailAddress() != username {
 			continue
 		}
 

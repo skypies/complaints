@@ -76,7 +76,7 @@ func PopulateForm(c complaintdb.Complaint, submitkey string) url.Values {
 		"zipcode":          {addr.Zip},
 		"city":             {addr.City},
 		"state":            {addr.State},
-		"email":            {c.Profile.EmailAddress},
+		"email":            {c.Profile.DisplayEmailAddress()},
 
 		"airports":         {"KSFO"},  // KOAK, KSJC, KSAN
 		"month":            {date.InPdt(c.Timestamp).Format("1")},

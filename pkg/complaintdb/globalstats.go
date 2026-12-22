@@ -146,7 +146,7 @@ func (cdb ComplaintDB)ResetGlobalStats() {
 		dc := DailyCount{Datestring: date.Time2Datestring(dayStart)}
 		
 		for _,p := range profiles {
-			q := cdb.CQByEmail(p.EmailAddress).ByTimespan(dayStart,dayEnd)
+			q := cdb.CQByEmail(p.OAuthEmailAddress()).ByTimespan(dayStart,dayEnd)
 			if keyers,err := cdb.LookupAllKeys(q); err != nil {
 				cdb.Errorf("Reset/Lookup fail, %v", err)
 			} else if len(keyers) > 0 {

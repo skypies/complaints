@@ -48,10 +48,10 @@ func (cdb ComplaintDB)GetComplaintPositionsInSpanByIcao(start,end time.Time, uni
 	seen := map[string]int{}
 	for _,c := range results {
 		if uniqueUsers {
-			if _,exists := seen[c.Profile.EmailAddress]; exists {
+			if _,exists := seen[c.Profile.OAuthEmailAddress()]; exists {
 				continue
 			} else {
-				seen[c.Profile.EmailAddress]++
+				seen[c.Profile.OAuthEmailAddress()]++
 			}
 		}
 
@@ -193,13 +193,15 @@ func (cdb ComplaintDB) GetAllByEmailAddress(ea string, everything bool) (*Compla
 // {{{ cdb.GetUniqueUsersAndCountsIn
 
 func (cdb ComplaintDB)GetUniqueUsersAndCountsIn(s,e time.Time) ([]string, int, error) {
-	// What we'd like to do, is to do Project("Profile.EmailAddress").Distinct().ByTimespan().
+	// What we'd like to do, is to do Project("Profile.AOuthEmailAddress").Distinct().ByTimespan().
 	// But we can't, because ...
 	//  1. ByTimespan does Filter("Timestamp") ...
 	//  2. so we need to include "Timestamp" in the Project() args ...
 	//  3. but Distinct() acts on all projected fields, and the timestamps defeat grouping
 	// So we need to count users manually.
 	// As a bonus, that means we can count complaints while we're at it.
+	// 2026.12: This is the raw datastore object, so we search on the raw field, though we mean OAuthEmailAddress
+	//  because of history
 	q := cdb.NewComplaintQuery().Project("Profile.EmailAddress").ByTimespan(s,e)
 
 	complaints,err := cdb.LookupAll(q)
@@ -209,7 +211,7 @@ func (cdb ComplaintDB)GetUniqueUsersAndCountsIn(s,e time.Time) ([]string, int, e
 
 	user_map := map[string]int{}
 	for _,c := range complaints {
-		user_map[c.Profile.EmailAddress]++
+		user_map[c.Profile.OAuthEmailAddress()]++
 	}
 
 	users := make([]string, len(user_map))

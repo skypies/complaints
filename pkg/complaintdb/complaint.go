@@ -29,7 +29,7 @@ func ComplaintsShouldBeMerged(this, next Complaint) bool {
 	thresh := kComplaintMergeThreshold
 
 	// Check to see if the user is suspected to automate, if so give them less benefit of the doubt
-	if _, exists := mergeHappyAddrs[this.Profile.EmailAddress]; exists {
+	if _, exists := mergeHappyAddrs[this.Profile.OAuthEmailAddress()]; exists {
 		thresh = kComplaintWideMergeThreshold
 	}
 

@@ -17,7 +17,7 @@ func profile2fingerprint(p ComplainerProfile) string {
 	salt := config.Get("anonymizer.salt")
 	if salt == "" { return "" } // refuse to add unique fingerprints if we don't have salt
 
-	data := []byte(salt + p.EmailAddress)
+	data := []byte(salt + p.OAuthEmailAddress())
 	return fmt.Sprintf("%x", sha512.Sum512_256(data))
 
 	/*	bcrypt is too expensive when dumping all complaints

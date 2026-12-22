@@ -24,7 +24,7 @@ func (cdb ComplaintDB)ComplaintToCSVFunc() func(c *Complaint) []string {
 			c.Profile.FullName,
 			c.Profile.Address,
 			c.Profile.StructuredAddress.Zip,
-			c.Profile.EmailAddress,
+			c.Profile.DisplayEmailAddress(),
 
 			fmt.Sprintf("%.4f",c.Profile.Lat),
 			fmt.Sprintf("%.4f",c.Profile.Long),

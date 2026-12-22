@@ -105,7 +105,7 @@ func (cdb ComplaintDB)findOrGenerateComplaintKeyer(c Complaint) (ds.Keyer, error
 	}
 
 	// The obj must be brand new - so new key
-	rootKeyer := cdb.emailToRootKeyer(c.Profile.EmailAddress)
+	rootKeyer := cdb.emailToRootKeyer(c.Profile.OAuthEmailAddress())
 	keyer := cdb.Provider.NewIncompleteKey(cdb.Ctx(), kComplaintKind, rootKeyer)
 	return keyer,nil
 }
@@ -311,7 +311,7 @@ func (cdb ComplaintDB)DeleteAllKeys(keyers []ds.Keyer) error {
 // {{{ cdb.PersistProfile
 
 func (cdb ComplaintDB)PersistProfile(p ComplainerProfile) error {
-	keyer := cdb.emailToRootKeyer(p.EmailAddress)
+	keyer := cdb.emailToRootKeyer(p.OAuthEmailAddress())
 	if _,err := cdb.Provider.Put(cdb.Ctx(), keyer, &p); err != nil {
 		return fmt.Errorf("PersistProfile/Put: %v", err)
 	}

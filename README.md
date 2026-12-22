@@ -6,6 +6,8 @@ Download and run the site locally:
 go get github.com/skypies/complaints/app/frontend                           # pulls down dependencies
 mv complaints/config/test-values.go.sample complaints/config/test-values.go # setup test config
 cd $GOPATH/github.com/skypies/complaints
+vi app/frontend/app.go                                                      # edit login.Host
+export GOOGLE_APPLICATION_CREDENTIALS=/some/gcp-auth.json                   # get access to GCP datastore
 go run ./app/frontend/*go`                                                  # build & run locally
 ```
 * Look at <http://localhost:8080/> (appengine admin panel is <http://localhost:8000/>)

@@ -87,3 +87,12 @@ func (cdb ComplaintDB)CPQByEmail(email string) *CQuery {
 	return NewProfileQuery().
 		Ancestor(cdb.emailToRootKeyer(email))
 }
+
+// Prefer these two, over the raw email stuff above.
+func (cdb ComplaintDB)CQByProfile(cp ComplainerProfile) *CQuery {
+	return cdb.CQByEmail(cp.OAuthEmailAddress())
+}
+
+func (cdb ComplaintDB)CPQByProfile(cp ComplainerProfile) *CQuery {
+	return cdb.CPQByEmail(cp.OAuthEmailAddress())
+}

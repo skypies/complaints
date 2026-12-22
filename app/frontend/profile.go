@@ -32,9 +32,9 @@ func profileFormHandler(ctx context.Context, w http.ResponseWriter, r *http.Requ
 	sesh,_ := hw.GetUserSession(ctx)
 	cdb := complaintdb.NewDB(ctx)
 	cp,_ := cdb.LookupProfile(sesh.Email)
-	if cp.EmailAddress == "" {
+	if cp.OAuthEmailAddress() == "" {
 		// First ever visit - empty profile !
-		cp.EmailAddress = sesh.Email
+		cp.SetEmailAddress(sesh.Email)
 		cp.CcSfo = true
 	}
 

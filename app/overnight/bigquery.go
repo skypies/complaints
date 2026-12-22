@@ -149,7 +149,7 @@ func writeAnonymizedGCSFile(r *http.Request, datestring, foldername,filename str
 		return 0, fmt.Errorf("get optout users: %v", err)
 	} else {
 		for _,cp := range profiles {
-			optOutUsers[cp.EmailAddress]++
+			optOutUsers[cp.OAuthEmailAddress()]++
 		}
 	}
 	
@@ -178,7 +178,7 @@ func writeAnonymizedGCSFile(r *http.Request, datestring, foldername,filename str
 			c := iter.Complaint()
 
 			// If the user is currently opted out, ignore their data
-			if _,exists := optOutUsers[c.Profile.EmailAddress]; exists {
+			if _,exists := optOutUsers[c.Profile.OAuthEmailAddress()]; exists {
 				continue
 			}
 			

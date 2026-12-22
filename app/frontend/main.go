@@ -4,7 +4,6 @@ import (
 	"bytes"
 	"fmt"
 	"html/template"
-	"net/http/httputil"
 	"io"
 	"log"
 	"net/http"
@@ -38,7 +37,7 @@ type HintedComplaint struct {
 
 func hintComplaints(in []complaintdb.Complaint, isSuperHinter bool) []HintedComplaint {
 	out := []HintedComplaint{}
-	
+
 	for _,c := range in {
 		hc := HintedComplaint{C: c}
 
@@ -97,9 +96,9 @@ func landingPageHandler (ctx context.Context, w http.ResponseWriter, r *http.Req
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 	}
 
-	reqLog,_ := httputil.DumpRequest(r,true)
-	
-	logPrintf(r, "landingpage HTTP>>>>\n%s\n<<<<\n%s====\n", reqLog, respLog.String())
+	// We're not debugging this in detail any more
+	//reqLog,_ := httputil.DumpRequest(r,true)
+	//logPrintf(r, "landingpage HTTP>>>>\n%s\n<<<<\n%s====\n", reqLog, respLog.String())
 }
 
 // }}}

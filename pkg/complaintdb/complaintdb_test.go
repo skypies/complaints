@@ -88,7 +88,7 @@ func TestCoreAPI(t *testing.T) {
 	} else if p != nil {
 		t.Errorf("Lookup on missing found something: %v\n", p)
 	}
-	if p,err := cdb.LookupProfile(profile.EmailAddress); err != nil {
+	if p,err := cdb.LookupProfile(profile.OAuthEmailAddress()); err != nil {
 		t.Errorf("Lookup err: %v\n", err)
 	} else if p == nil {
 		t.Errorf("Lookup on existing found nothing\n")
@@ -132,7 +132,7 @@ func TestCoreAPI(t *testing.T) {
 	runC(2,               cdb.NewComplaintQuery().ByTimespan(tm.Add(-90*time.Second), tm))
 	runC(0,               cdb.NewComplaintQuery().ByTimespan(tm, tm.Add(1*time.Hour)))
 
-	runC(len(complaints), cdb.CQByEmail(complaints[0].Profile.EmailAddress))
+	runC(len(complaints), cdb.CQByEmail(complaints[0].Profile.OAuthEmailAddress()))
 	runC(0,               cdb.CQByEmail("no@such.address.com"))
 
 	c1 := runC(1,         cdb.NewComplaintQuery().OrderTimeAsc().Limit(1))
@@ -145,7 +145,7 @@ func TestCoreAPI(t *testing.T) {
 	if c,err := cdb.LookupKey(c1[0].DatastoreKey,""); c==nil || err != nil {
 		t.Errorf("LookupKey with no owner; %v, %v", c, err)
 	}
-	if c,err := cdb.LookupKey(c1[0].DatastoreKey,c1[0].Profile.EmailAddress); c==nil || err != nil {
+	if c,err := cdb.LookupKey(c1[0].DatastoreKey,c1[0].Profile.OAuthEmailAddress()); c==nil || err != nil {
 		t.Errorf("LookupKey with correct owner; %v, %v", c, err)
 	}
 	if c,err := cdb.LookupKey(c1[0].DatastoreKey,"no@such.owner.com"); c!=nil || err == nil {

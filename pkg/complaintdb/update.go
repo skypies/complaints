@@ -19,13 +19,13 @@ func (cdb ComplaintDB) complainByProfile(cp ComplainerProfile, c *Complaint) err
 	overhead := flightid.Aircraft{}
 
 	// Check we're not over a daily cap for this user
-	cdb.Debugf("cbe_010", "doing rate limit check for %s", cp.EmailAddress)
+	cdb.Debugf("cbe_010", "doing rate limit check for %s", cp.OAuthEmailAddress())
 	s,e := date.WindowForToday()
-	//if prevKeys,err := cdb.GetComplaintKeysInSpanByEmailAddress(s,e,cp.EmailAddress); err != nil {
-	if prevKeys,err := cdb.LookupAllKeys(cdb.CQByEmail(cp.EmailAddress).ByTimespan(s,e)); err != nil {
+	//if prevKeys,err := cdb.GetComplaintKeysInSpanByEmailAddress(s,e,cp.OAuthEmailAddress()); err != nil {
+	if prevKeys,err := cdb.LookupAllKeys(cdb.CQByProfile(cp).ByTimespan(s,e)); err != nil {
 		return err
 	} else if len(prevKeys) >= KMaxComplaintsPerDay {
-		return fmt.Errorf("Too many complaints filed today by %s", cp.EmailAddress)
+		return fmt.Errorf("Too many complaints filed today by %s", cp.OAuthEmailAddress())
 	} else {
 		cdb.Debugf("cbe_011", "rate limit check passed (%d); calling FindOverhead", len(prevKeys))
 	}
@@ -38,7 +38,7 @@ func (cdb ComplaintDB) complainByProfile(cp ComplainerProfile, c *Complaint) err
 	algo := flightid.NewSelector(algoName)
 
 	if as,err := fr24.GRPCFetchAirspace(pos.Box(64,64)); err != nil {
-		cdb.Errorf("FindOverhead failed for %s: %v", cp.EmailAddress, err)
+		cdb.Errorf("FindOverhead failed for %s: %v", cp.OAuthEmailAddress(), err)
 	} else {
 		oh,deb := flightid.IdentifyOverhead(as,pos,elev,algo)
 		c.Debug = deb
@@ -80,13 +80,13 @@ func (cdb ComplaintDB) complainByProfile(cp ComplainerProfile, c *Complaint) err
 	// Too much like the last complaint by this user ? Just update that one.
 	cdb.Debugf("cbe_030", "retrieving prev complaint")
 
-	if prev, err := cdb.LookupFirst(cdb.CQByEmail(cp.EmailAddress).Order("-Timestamp")); err != nil {
+	if prev, err := cdb.LookupFirst(cdb.CQByProfile(cp).Order("-Timestamp")); err != nil {
 		cdb.Errorf("complainByProfile/GetNewest: %v", err)
 	} else if prev != nil && ComplaintsShouldBeMerged(*prev, *c) {
 		cdb.Debugf("cbe_031", "returned, equiv; about to UpdateComlaint()")
 		// The two complaints are in fact one complaint. Overwrite the old one with data from new one.
 		Overwrite(prev, c)
-		err := cdb.UpdateComplaint(*prev, cp.EmailAddress)
+		err := cdb.UpdateComplaint(*prev, cp.OAuthEmailAddress())
 		cdb.Debugf("cbe_032", "updated in place (all done)")
 		return err
 	}

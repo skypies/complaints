@@ -117,12 +117,12 @@ func (cdb *ComplaintDB)SummaryReport(start,end time.Time, countByUser bool, zipF
 			n++
 			d := c.Timestamp.Format("2006.01.02")
 
-			uniquesAll[c.Profile.EmailAddress]++
-			uniquesPerDay[c.Profile.EmailAddress + ":" + d]++
+			uniquesAll[c.Profile.OAuthEmailAddress()]++
+			uniquesPerDay[c.Profile.OAuthEmailAddress() + ":" + d]++
 			countsByHour[c.Timestamp.Hour()]++
 			countsByDate[d]++
 			if uniquesByDate[d] == nil { uniquesByDate[d] = map[string]int{} }
-			uniquesByDate[d][c.Profile.EmailAddress]++
+			uniquesByDate[d][c.Profile.OAuthEmailAddress()]++
 
 			if airline := c.AircraftOverhead.IATAAirlineCode(); airline != "" {
 				countsByAirline[airline]++
@@ -151,17 +151,17 @@ func (cdb *ComplaintDB)SummaryReport(start,end time.Time, countByUser bool, zipF
 			if zip := c.Profile.GetStructuredAddress().Zip; zip != "" {
 				countsByZip[zip]++
 				if uniquesByZip[zip] == nil { uniquesByZip[zip] = map[string]int{} }
-				uniquesByZip[zip][c.Profile.EmailAddress]++
+				uniquesByZip[zip][c.Profile.OAuthEmailAddress()]++
 			}
 
 			if city := c.Profile.GetStructuredAddress().City; city != "" {
 				countsByCity[city]++
 
 				if uniquesByCity[city] == nil { uniquesByCity[city] = map[string]int{} }
-				uniquesByCity[city][c.Profile.EmailAddress]++
+				uniquesByCity[city][c.Profile.OAuthEmailAddress()]++
 
 				if uniquesPerDayByCity[city] == nil { uniquesPerDayByCity[city] = map[string]int{} }
-				uniquesPerDayByCity[city][c.Profile.EmailAddress + ":" + d]++
+				uniquesPerDayByCity[city][c.Profile.OAuthEmailAddress() + ":" + d]++
 
 //				if proceduresByCity[city] == nil { proceduresByCity[city] = map[string]int{} }
 //				if flightnumber := c.AircraftOverhead.FlightNumber; flightnumber != "" {

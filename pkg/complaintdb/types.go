@@ -39,7 +39,7 @@ type PostalAddress struct {
 // A ComplainerProfile represents a single human who makes complaints, and has a caller code
 // This is the root object for the datastore; the individual complaints hang off this
 type ComplainerProfile struct {
-	EmailAddress      string // This is the root key; we get it from the GAE user profile.
+	EmailAddress      string // This is the root key; we get it from the OAuth flow
 	CallerCode        string
 	FullName          string `datastore:",noindex"`
 	Address           string `datastore:",noindex"`
@@ -58,6 +58,45 @@ type ComplainerProfile struct {
 func (p ComplainerProfile)ElevationFeet() float64 {
 	elevKM := p.Elevation / 1000.0
 	return elevKM * geo.KFeetPerKM
+}
+
+// Some notes on email address stuff.
+// - there are datastore objects (profiles, and complaints), which contain
+//   CompalinerProfile objects going back years, and which have .EmailAddress fields.
+// - so we leave that in place, and continue to use it for new objects
+// - but all access to it is by new helper methods
+// - mostly everything wants the OAuthEmailAddress, because what's what we've been using
+// - but a few places can now call on the DisplayEmailAddress, which clears up a longstanding
+//   bug for SFO, around those a%b.com@gtempaccount.com email addresses, which they never
+//   want to see.
+
+// SetEmailAddress is an explicit setter, only has one call site
+func (p *ComplainerProfile)SetEmailAddress(ea string) {
+	p.EmailAddress = ea
+}
+
+// OAuthEmailAddress is the address return by the OAuth login flow. Pretty much everything
+// in the DB is keyed off this value.
+func (p ComplainerProfile)OAuthEmailAddress() string {
+	return p.EmailAddress
+}
+
+// DisplayEmailAddress is an SFO-friendly, display-only representation of the email address.
+func (p ComplainerProfile)DisplayEmailAddress() string {
+	// Google workspace vanity domains sometimes return an annoying oauth address, of the form
+	//   name%some.domain@gtempaccount.com
+	// so we reformat it for display into
+	//   name@some.domain
+
+	in := p.OAuthEmailAddress()
+
+	if user, domain, found := strings.Cut(in, "@"); found && domain == "gtempaccount.com" {
+		if user2, domain2, found2 := strings.Cut(user, "%"); found2 {
+			return user2 + "@" + domain2
+		}
+	}
+
+	return in
 }
 
 // Attempt to split into firstname, surname
@@ -413,7 +452,7 @@ func (a ComplaintsByTimeDesc) Less(i, j int) bool { return a[i].Timestamp.After(
 
 func (c Complaint) String() string {
 	return fmt.Sprintf("{%s}@%s [%-6.6s] %d %s \"%s\"",
-		c.Profile.EmailAddress,
+		c.Profile.DisplayEmailAddress(),
 		c.Timestamp,
 		c.AircraftOverhead.FlightNumber,
 		c.Loudness,

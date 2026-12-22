@@ -167,7 +167,7 @@ func SubmissionsDebugHandler(w http.ResponseWriter, r *http.Request) {
 	str += "<table border=0>\n"
 
 	sort.Slice(problems, func (i,j int) bool {
-		return problems[i].Profile.EmailAddress < problems[j].Profile.EmailAddress
+		return problems[i].Profile.OAuthEmailAddress() < problems[j].Profile.OAuthEmailAddress()
 	})
 	
 	countkeys := []string{}
@@ -262,7 +262,7 @@ func SubmissionsDebugHandler2(w http.ResponseWriter, r *http.Request) {
 	str += "<table border=0>\n"
 
 	sort.Slice(problems, func (i,j int) bool {
-		return problems[i].Profile.EmailAddress < problems[j].Profile.EmailAddress
+		return problems[i].Profile.OAuthEmailAddress() < problems[j].Profile.OAuthEmailAddress()
 	})
 	
 	countkeys := []string{}
@@ -335,7 +335,7 @@ func submissionDebugCSV(cdb ComplaintDB, w http.ResponseWriter, q *CQuery, s,e t
 			c.Profile.FullName,
 			c.Profile.Address,
 			c.Profile.StructuredAddress.Zip,
-			c.Profile.EmailAddress,
+			c.Profile.DisplayEmailAddress(),
 
 			fmt.Sprintf("%.4f",c.Profile.Lat),
 			fmt.Sprintf("%.4f",c.Profile.Long),
