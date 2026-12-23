@@ -1,14 +1,14 @@
 module github.com/skypies/complaints
 
-go 1.26.0
+go 1.27.5
 
 require (
 	cloud.google.com/go/bigquery v1.87.0
 	github.com/mailjet/mailjet-apiv3-go v0.0.0-20201009050126-c24bc15a9394
-	github.com/skypies/flightdb v0.1.7
-	github.com/skypies/geo v0.0.0-20180901233721-9d4f211f3066
-	github.com/skypies/pi v0.1.3
-	github.com/skypies/util v0.1.34
+	github.com/skypies/flightdb v0.1.9
+	github.com/skypies/geo v0.1.0
+	github.com/skypies/pi v0.1.4
+	github.com/skypies/util v0.1.35
 	golang.org/x/net v0.65.0
 	googlemaps.github.io/maps v1.7.0
 )
@@ -55,7 +55,7 @@ require (
 	github.com/paulmach/go.geojson v1.5.0 // indirect
 	github.com/pierrec/lz4/v4 v4.2.0 // indirect
 	github.com/planetscale/vtprotobuf v0.6.1-0.20240319094008-0393e58bdf10 // indirect
-	github.com/skypies/adsb v0.1.0 // indirect
+	github.com/skypies/adsb v0.1.1 // indirect
 	github.com/spiffe/go-spiffe/v2 v2.11.0 // indirect
 	github.com/zeebo/xxh3 v1.2.1 // indirect
 	go.opencensus.io v0.24.0 // indirect
