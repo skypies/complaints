@@ -1,5 +1,9 @@
 cron:
 
+## Always avoid 1-3am.
+# In the spring, clocks jump from 2am to 3am, skipping the hour.
+# In the fall, clocks jump back from 2am to 1am, repeating the hour.
+
 - description: Daily - update the daily totals
   url: /overnight/counts?date=yesterday
   schedule: every day 00:05
@@ -12,12 +16,12 @@ cron:
 
 - description: Daily - send new complaint emails
   url: /overnight/emailer/yesterday
-  schedule: every day 01:40
+  schedule: every day 00:50
   timezone: America/Los_Angeles
 
 - description: Daily - complaints to BKSV via their API
   url: /overnight/bksv/scan-yesterday
-  schedule: every day 02:02
+  schedule: every day 03:02
   timezone: America/Los_Angeles
 
 - description: Monthly - ascii report into GCS
